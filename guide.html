@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Beginner Guide – React + Appwrite Auth App</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --purple: #7c3aed;
+            --purple-light: #ede9fe;
+            --purple-dark: #4c1d95;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-400: #9ca3af;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --green: #059669;
+            --green-light: #d1fae5;
+            --blue: #2563eb;
+            --blue-light: #dbeafe;
+            --orange: #d97706;
+            --orange-light: #fef3c7;
+            --red: #dc2626;
+            --red-light: #fee2e2;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fff;
+            color: var(--gray-800);
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        .page {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 48px 40px;
+        }
+
+        /* Cover */
+        .cover {
+            background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 50%, #7c3aed 100%);
+            color: #fff;
+            border-radius: 16px;
+            padding: 60px 48px;
+            margin-bottom: 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cover::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            top: -80px;
+            right: -60px;
+        }
+
+        .cover::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            bottom: -50px;
+            left: -40px;
+        }
+
+        .cover-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 4px 14px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            letter-spacing: 0.05em;
+        }
+
+        .cover h1 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 16px;
+            letter-spacing: -0.03em;
+        }
+
+        .cover p {
+            font-size: 1.05rem;
+            opacity: 0.8;
+            max-width: 520px;
+        }
+
+        .cover-meta {
+            margin-top: 32px;
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .cover-meta span {
+            font-size: 13px;
+            opacity: 0.7;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* TOC */
+        .toc {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 28px 32px;
+            margin-bottom: 48px;
+        }
+
+        .toc h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 12px;
+        }
+
+        .toc ol {
+            padding-left: 20px;
+        }
+
+        .toc li {
+            margin-bottom: 8px;
+        }
+
+        .toc a {
+            color: var(--purple);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        /* Sections */
+        .section {
+            margin-bottom: 52px;
+        }
+
+        .section-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--purple);
+            color: #fff;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        h2.section-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--gray-900);
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
+        }
+
+        .section-subtitle {
+            color: var(--gray-400);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin: 24px 0 10px;
+        }
+
+        p {
+            margin-bottom: 14px;
+            color: var(--gray-600);
+        }
+
+        /* Code */
+        pre {
+            background: var(--gray-900);
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 20px 24px;
+            overflow-x: auto;
+            margin: 16px 0;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+        }
+
+        p code,
+        li code {
+            background: var(--gray-100);
+            color: var(--purple-dark);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .comment {
+            color: #6b7280;
+        }
+
+        .keyword {
+            color: #c084fc;
+        }
+
+        .string {
+            color: #86efac;
+        }
+
+        .fn {
+            color: #67e8f9;
+        }
+
+        .tag {
+            color: #f9a8d4;
+        }
+
+        /* Callouts */
+        .callout {
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin: 20px 0;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .callout-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .callout-body {
+            font-size: 14px;
+        }
+
+        .callout-body strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .callout.info {
+            background: var(--blue-light);
+            border-left: 4px solid var(--blue);
+        }
+
+        .callout.tip {
+            background: var(--green-light);
+            border-left: 4px solid var(--green);
+        }
+
+        .callout.warn {
+            background: var(--orange-light);
+            border-left: 4px solid var(--orange);
+        }
+
+        .callout.note {
+            background: var(--purple-light);
+            border-left: 4px solid var(--purple);
+        }
+
+        /* File tree */
+        .file-tree {
+            background: var(--gray-900);
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 20px 24px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 2;
+            margin: 16px 0;
+        }
+
+        .file-tree .dir {
+            color: #67e8f9;
+        }
+
+        .file-tree .file {
+            color: #e2e8f0;
+        }
+
+        .file-tree .desc {
+            color: #6b7280;
+        }
+
+        /* Flow diagram */
+        .flow {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .flow-step {
+            background: var(--purple-light);
+            border: 2px solid var(--purple);
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--purple-dark);
+            text-align: center;
+            min-width: 110px;
+        }
+
+        .flow-arrow {
+            color: var(--purple);
+            font-size: 20px;
+            padding: 0 8px;
+            font-weight: 700;
+        }
+
+        /* Steps */
+        .steps {
+            counter-reset: step;
+        }
+
+        .step {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .step-num {
+            counter-increment: step;
+            width: 28px;
+            height: 28px;
+            background: var(--purple);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .step-body {
+            flex: 1;
+        }
+
+        .step-body strong {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--gray-900);
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 14px;
+        }
+
+        th {
+            background: var(--gray-900);
+            color: #fff;
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--gray-200);
+            color: var(--gray-600);
+        }
+
+        tr:nth-child(even) td {
+            background: var(--gray-50);
+        }
+
+        /* Divider */
+        hr {
+            border: none;
+            border-top: 1px solid var(--gray-200);
+            margin: 40px 0;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: var(--gray-400);
+            font-size: 13px;
+            padding-top: 32px;
+            border-top: 1px solid var(--gray-200);
+            margin-top: 48px;
+        }
+
+        @media print {
+            body {
+                font-size: 13px;
+            }
+
+            .page {
+                padding: 20px;
+            }
+
+            .cover {
+                border-radius: 8px;
+                padding: 40px 32px;
+            }
+
+            pre {
+                font-size: 11px;
+            }
+
+            a {
+                color: inherit;
+                text-decoration: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+
+        <!-- COVER -->
+        <div class="cover">
+            <div class="cover-badge">BEGINNER GUIDE</div>
+            <h1>React + Appwrite<br />Authentication App</h1>
+            <p>A complete walkthrough of how the login system was built — from zero to a working auth app with a
+                beautiful UI.</p>
+            <div class="cover-meta">
+                <span>📅 2025</span>
+                <span>🛠 React 18 · Vite · Appwrite Cloud</span>
+                <span>⏱ 20 min read</span>
+            </div>
+        </div>
+
+        <!-- TOC -->
+        <div class="toc">
+            <h2>Table of Contents</h2>
+            <ol>
+                <li><a href="#s1">What is this app?</a></li>
+                <li><a href="#s2">Technologies used</a></li>
+                <li><a href="#s3">Project structure explained</a></li>
+                <li><a href="#s4">How Appwrite works</a></li>
+                <li><a href="#s5">The Appwrite client (appwrite.js)</a></li>
+                <li><a href="#s6">Authentication context (AuthContext)</a></li>
+                <li><a href="#s7">Routing and protected pages (App.jsx)</a></li>
+                <li><a href="#s8">The Login page</a></li>
+                <li><a href="#s9">The Register page</a></li>
+                <li><a href="#s10">The Dashboard page</a></li>
+                <li><a href="#s11">Reusable components</a></li>
+                <li><a href="#s12">Styling system (CSS)</a></li>
+                <li><a href="#s13">Environment variables</a></li>
+                <li><a href="#s14">How data flows end-to-end</a></li>
+                <li><a href="#s15">Common errors and fixes</a></li>
+                <li><a href="#s16">What to build next</a></li>
+            </ol>
+        </div>
+
+        <!-- SECTION 1 -->
+        <div class="section" id="s1">
+            <div class="section-number">1</div>
+            <h2 class="section-title">What is this app?</h2>
+            <p class="section-subtitle">The big picture before diving into code</p>
+            <p>This is a <strong>React web application</strong> that lets users create an account, sign in, sign out,
+                and reset their password. All user data (accounts, sessions, passwords) is stored and managed by
+                <strong>Appwrite</strong> — a backend service — so you don't have to write any server code yourself.
+            </p>
+            <p>Think of it like this: your React app is the <em>front door</em> of a building. Appwrite is the
+                <em>security system</em> inside that checks IDs, issues access cards, and keeps records.
+            </p>
+
+            <div class="callout info">
+                <div class="callout-icon">💡</div>
+                <div class="callout-body">
+                    <strong>What is a "backend"?</strong>
+                    A backend is the server-side part of an app — it stores data, handles logins, and runs business
+                    logic. Appwrite gives you a ready-made backend so you only need to write frontend (React) code.
+                </div>
+            </div>
+
+            <h3>Pages in the app</h3>
+            <table>
+                <tr>
+                    <th>Page</th>
+                    <th>URL</th>
+                    <th>Who can see it</th>
+                </tr>
+                <tr>
+                    <td>Login</td>
+                    <td>/login</td>
+                    <td>Anyone not logged in</td>
+                </tr>
+                <tr>
+                    <td>Register</td>
+                    <td>/register</td>
+                    <td>Anyone not logged in</td>
+                </tr>
+                <tr>
+                    <td>Forgot Password</td>
+                    <td>/forgot-password</td>
+                    <td>Anyone not logged in</td>
+                </tr>
+                <tr>
+                    <td>Dashboard</td>
+                    <td>/dashboard</td>
+                    <td>Logged-in users only</td>
+                </tr>
+            </table>
+        </div>
+        <hr />
+
+        <!-- SECTION 2 -->
+        <div class="section" id="s2">
+            <div class="section-number">2</div>
+            <h2 class="section-title">Technologies used</h2>
+            <p class="section-subtitle">The tools and why each one was chosen</p>
+
+            <table>
+                <tr>
+                    <th>Tool</th>
+                    <th>What it does</th>
+                    <th>Why we use it</th>
+                </tr>
+                <tr>
+                    <td><strong>React 18</strong></td>
+                    <td>JavaScript library for building UIs</td>
+                    <td>Industry standard, component-based, fast</td>
+                </tr>
+                <tr>
+                    <td><strong>Vite</strong></td>
+                    <td>Build tool and dev server</td>
+                    <td>Extremely fast, modern replacement for Create React App</td>
+                </tr>
+                <tr>
+                    <td><strong>React Router v6</strong></td>
+                    <td>Client-side routing (navigation between pages)</td>
+                    <td>Standard routing library for React</td>
+                </tr>
+                <tr>
+                    <td><strong>Appwrite Web SDK</strong></td>
+                    <td>JavaScript library to talk to Appwrite's API</td>
+                    <td>Handles auth API calls with simple functions</td>
+                </tr>
+                <tr>
+                    <td><strong>Appwrite Cloud</strong></td>
+                    <td>Backend-as-a-Service (BaaS)</td>
+                    <td>Free hosted backend — no server setup needed</td>
+                </tr>
+                <tr>
+                    <td><strong>CSS (vanilla)</strong></td>
+                    <td>Styling</td>
+                    <td>No extra library needed, full control over design</td>
+                </tr>
+            </table>
+
+            <div class="callout tip">
+                <div class="callout-icon">✅</div>
+                <div class="callout-body">
+                    <strong>No TypeScript?</strong>
+                    This project uses plain JavaScript (.jsx files) to keep things simple for beginners. You can always
+                    migrate to TypeScript later.
+                </div>
+            </div>
+        </div>
+        <hr />
+
+        <!-- SECTION 3 -->
+        <div class="section" id="s3">
+            <div class="section-number">3</div>
+            <h2 class="section-title">Project structure explained</h2>
+            <p class="section-subtitle">Every file and folder, and what it does</p>
+
+            <div class="file-tree">
+                <span class="dir">F:\Development\</span><br />
+                ├── <span class="file">index.html</span> <span class="desc">← The single HTML page. React mounts
+                    here.</span><br />
+                ├── <span class="file">vite.config.js</span> <span class="desc">← Vite configuration (enables React
+                    plugin)</span><br />
+                ├── <span class="file">package.json</span> <span class="desc">← Project info + list of
+                    dependencies</span><br />
+                ├── <span class="file">.env</span> <span class="desc">← Secret config values (Project ID,
+                    endpoint)</span><br />
+                ├── <span class="file">.gitignore</span> <span class="desc">← Tells Git to ignore node_modules and
+                    .env</span><br />
+                └── <span class="dir">src/</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;├── <span class="file">main.jsx</span> <span class="desc">← Entry point. Wraps
+                    app in providers.</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;├── <span class="file">App.jsx</span> <span class="desc">← Defines all routes
+                    and route guards</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;├── <span class="file">index.css</span> <span class="desc">← All styles for the
+                    entire app</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;├── <span class="dir">lib/</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── <span class="file">appwrite.js</span> <span
+                    class="desc">← Creates the Appwrite client connection</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;├── <span class="dir">context/</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── <span class="file">AuthContext.jsx</span> <span
+                    class="desc">← Global auth state (user, login, logout…)</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;├── <span class="dir">components/</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="file">AuthLayout.jsx</span> <span
+                    class="desc">← Shared card wrapper for auth pages</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="file">InputField.jsx</span> <span
+                    class="desc">← Reusable input with password toggle</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── <span class="file">Button.jsx</span> <span class="desc">←
+                    Reusable button with loading spinner</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;└── <span class="dir">pages/</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="file">LoginPage.jsx</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="file">RegisterPage.jsx</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── <span
+                    class="file">ForgotPasswordPage.jsx</span><br />
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="file">DashboardPage.jsx</span>
+            </div>
+        </div>
+        <hr />
+
+        <!-- SECTION 4 -->
+        <div class="section" id="s4">
+            <div class="section-number">4</div>
+            <h2 class="section-title">How Appwrite works</h2>
+            <p class="section-subtitle">Understanding the backend service</p>
+
+            <p>Appwrite is a <strong>Backend-as-a-Service (BaaS)</strong>. Instead of building your own server with
+                Node.js or Python, you use Appwrite's ready-made API. It handles:</p>
+            <ul style="padding-left:20px; color: #4b5563; margin-bottom:14px;">
+                <li style="margin-bottom:6px;">User accounts (create, delete, update)</li>
+                <li style="margin-bottom:6px;">Sessions (login = create session, logout = delete session)</li>
+                <li style="margin-bottom:6px;">Password recovery emails</li>
+                <li style="margin-bottom:6px;">Databases, file storage, cloud functions (not used here, but available)
+                </li>
+            </ul>
+
+            <h3>How your app talks to Appwrite</h3>
+            <div class="flow">
+                <div class="flow-step">User clicks<br />"Sign in"</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">React calls<br />Appwrite SDK</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">SDK sends<br />HTTP request</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">Appwrite<br />Cloud server</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">Returns user<br />data / error</div>
+            </div>
+
+            <div class="callout note">
+                <div class="callout-icon">🔑</div>
+                <div class="callout-body">
+                    <strong>What is a "session"?</strong>
+                    When you log in, Appwrite creates a session — a token stored in your browser's cookies. Every time
+                    you refresh the page, the app checks if that session still exists. If yes, you stay logged in. If
+                    no, you're redirected to login.
+                </div>
+            </div>
+
+            <h3>Appwrite Console setup steps we did</h3>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num"></div>
+                    <div class="step-body"><strong>Created an Appwrite account</strong> at cloud.appwrite.io</div>
+                </div>
+                <div class="step">
+                    <div class="step-num"></div>
+                    <div class="step-body"><strong>Created a project</strong> called "Test1" in Frankfurt region</div>
+                </div>
+                <div class="step">
+                    <div class="step-num"></div>
+                    <div class="step-body"><strong>Added a Web platform</strong> with hostname "localhost" so Appwrite
+                        allows requests from our dev machine</div>
+                </div>
+                <div class="step">
+                    <div class="step-num"></div>
+                    <div class="step-body"><strong>Copied the Project ID</strong> and API Endpoint into our .env file
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr />
+
+        <!-- SECTION 5 -->
+        <div class="section" id="s5">
+            <div class="section-number">5</div>
+            <h2 class="section-title">The Appwrite client (appwrite.js)</h2>
+            <p class="section-subtitle">src/lib/appwrite.js — the connection to Appwrite</p>
+
+            <pre><code><span class="comment">// Import the tools we need from the Appwrite SDK</span>
+<span class="keyword">import</span> { Client, Account, ID } <span class="keyword">from</span> <span class="string">'appwrite'</span>
+
+<span class="comment">// Create ONE client — like opening a phone line to Appwrite</span>
+<span class="keyword">const</span> client = <span class="keyword">new</span> <span class="fn">Client</span>()
+  .<span class="fn">setEndpoint</span>(import.meta.env.VITE_APPWRITE_ENDPOINT)  <span class="comment">// server URL</span>
+  .<span class="fn">setProject</span>(import.meta.env.VITE_APPWRITE_PROJECT_ID) <span class="comment">// your project</span>
+
+<span class="comment">// Account lets us do: login, register, logout, get current user</span>
+<span class="keyword">export const</span> account = <span class="keyword">new</span> <span class="fn">Account</span>(client)
+
+<span class="comment">// ID.unique() generates a random unique ID for new users</span>
+<span class="keyword">export</span> { ID }</code></pre>
+
+            <div class="callout info">
+                <div class="callout-icon">📌</div>
+                <div class="callout-body">
+                    <strong>Why only one Client instance?</strong>
+                    Creating multiple clients would open multiple connections and waste resources. We create one and
+                    share it across the whole app by exporting <code>account</code>.
+                </div>
+            </div>
+
+            <p><code>import.meta.env.VITE_*</code> is how Vite reads values from your <code>.env</code> file. The
+                <code>VITE_</code> prefix is required — Vite only exposes variables with that prefix to the browser for
+                security.
+            </p>
+        </div>
+        <hr />
+
+        <!-- SECTION 6 -->
+        <div class="section" id="s6">
+            <div class="section-number">6</div>
+            <h2 class="section-title">Authentication context (AuthContext)</h2>
+            <p class="section-subtitle">src/context/AuthContext.jsx — the brain of the auth system</p>
+
+            <p>React <strong>Context</strong> is a way to share data across your entire app without passing it through
+                every component manually. Think of it as a global variable that any component can read.</p>
+
+            <p>Our <code>AuthContext</code> stores:</p>
+            <ul style="padding-left:20px; color:#4b5563; margin-bottom:14px;">
+                <li style="margin-bottom:6px;"><code>user</code> — the currently logged-in user object (or null)</li>
+                <li style="margin-bottom:6px;"><code>loading</code> — true while we're checking if a session exists</li>
+                <li style="margin-bottom:6px;"><code>login(email, password)</code> — creates a session</li>
+                <li style="margin-bottom:6px;"><code>register(name, email, password)</code> — creates account then logs
+                    in</li>
+                <li style="margin-bottom:6px;"><code>logout()</code> — deletes the current session</li>
+                <li style="margin-bottom:6px;"><code>sendPasswordRecovery(email)</code> — sends reset email</li>
+            </ul>
+
+            <pre><code><span class="comment">// On app load, check if user is already logged in</span>
+<span class="fn">useEffect</span>(() => {
+  account.<span class="fn">get</span>()           <span class="comment">// asks Appwrite: "is there an active session?"</span>
+    .<span class="fn">then</span>((u) => <span class="fn">setUser</span>(u))  <span class="comment">// yes → store the user</span>
+    .<span class="fn">catch</span>(() => <span class="fn">setUser</span>(null)) <span class="comment">// no  → user is null</span>
+    .<span class="fn">finally</span>(() => <span class="fn">setLoading</span>(false))
+}, [])
+
+<span class="comment">// Register: create account, then immediately log in</span>
+<span class="keyword">async function</span> <span class="fn">register</span>(name, email, password) {
+  <span class="keyword">await</span> account.<span class="fn">create</span>(ID.<span class="fn">unique</span>(), email, password, name)
+  <span class="keyword">await</span> <span class="fn">login</span>(email, password)
+}
+
+<span class="comment">// Login: create a session, then fetch the user object</span>
+<span class="keyword">async function</span> <span class="fn">login</span>(email, password) {
+  <span class="keyword">await</span> account.<span class="fn">createEmailPasswordSession</span>(email, password)
+  <span class="keyword">const</span> u = <span class="keyword">await</span> account.<span class="fn">get</span>()
+  <span class="fn">setUser</span>(u)
+}</code></pre>
+
+            <div class="callout tip">
+                <div class="callout-icon">✅</div>
+                <div class="callout-body">
+                    <strong>async/await explained</strong>
+                    API calls take time (network request). <code>async/await</code> pauses execution until the response
+                    comes back, so we don't use the result before it's ready.
+                </div>
+            </div>
+        </div>
+        <hr />
+
+        <!-- SECTION 7 -->
+        <div class="section" id="s7">
+            <div class="section-number">7</div>
+            <h2 class="section-title">Routing and protected pages (App.jsx)</h2>
+            <p class="section-subtitle">How navigation and access control works</p>
+
+            <p><strong>React Router</strong> lets us show different pages based on the URL, without reloading the
+                browser. It's called <em>client-side routing</em>.</p>
+
+            <h3>Two special route types we built</h3>
+            <table>
+                <tr>
+                    <th>Route type</th>
+                    <th>What it does</th>
+                    <th>Example</th>
+                </tr>
+                <tr>
+                    <td><code>ProtectedRoute</code></td>
+                    <td>Redirects to /login if not logged in</td>
+                    <td>Dashboard</td>
+                </tr>
+                <tr>
+                    <td><code>GuestRoute</code></td>
+                    <td>Redirects to /dashboard if already logged in</td>
+                    <td>Login, Register</td>
+                </tr>
+            </table>
+
+            <pre><code><span class="comment">// If user visits /dashboard but isn't logged in → send to /login</span>
+<span class="keyword">function</span> <span class="fn">ProtectedRoute</span>({ children }) {
+  <span class="keyword">const</span> { user, loading } = <span class="fn">useAuth</span>()
+  <span class="keyword">if</span> (loading) <span class="keyword">return</span> &lt;<span class="tag">LoadingSpinner</span> /&gt;
+  <span class="keyword">return</span> user ? children : &lt;<span class="tag">Navigate</span> to=<span class="string">"/login"</span> replace /&gt;
+}
+
+<span class="comment">// If user visits /login but IS logged in → send to /dashboard</span>
+<span class="keyword">function</span> <span class="fn">GuestRoute</span>({ children }) {
+  <span class="keyword">const</span> { user, loading } = <span class="fn">useAuth</span>()
+  <span class="keyword">if</span> (loading) <span class="keyword">return</span> &lt;<span class="tag">LoadingSpinner</span> /&gt;
+  <span class="keyword">return</span> !user ? children : &lt;<span class="tag">Navigate</span> to=<span class="string">"/dashboard"</span> replace /&gt;
+}</code></pre>
+
+            <div class="callout note">
+                <div class="callout-icon">🔒</div>
+                <div class="callout-body">
+                    <strong>Why the loading check?</strong>
+                    When the app first loads, it takes a moment to check if a session exists. Without the loading check,
+                    the app would briefly redirect logged-in users to /login before realizing they're authenticated.
+                </div>
+            </div>
+        </div>
+        <hr />
+
+        <!-- SECTION 8 -->
+        <div class="section" id="s8">
+            <div class="section-number">8</div>
+            <h2 class="section-title">The Login page</h2>
+            <p class="section-subtitle">src/pages/LoginPage.jsx</p>
+
+            <p>The login page manages its own local state for the form fields, error messages, and loading status.
+                Here's the flow when a user submits:</p>
+
+            <div class="flow" style="flex-direction:column; align-items:flex-start; gap:8px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="flow-step" style="min-width:200px;">User fills form + clicks Submit</div>
+                </div>
+                <div style="padding-left:20px; color:#7c3aed; font-size:20px;">↓</div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="flow-step" style="min-width:200px;">setLoading(true) → show spinner</div>
+                </div>
+                <div style="padding-left:20px; color:#7c3aed; font-size:20px;">↓</div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="flow-step" style="min-width:200px;">Call login(email, password)</div>
+                </div>
+                <div style="padding-left:20px; color:#7c3aed; font-size:20px;">↓</div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="flow-step"
+                        style="min-width:200px; background:#d1fae5; border-color:#059669; color:#065f46;">Success →
+                        navigate('/dashboard')</div>
+                    <span style="color:#9ca3af; padding:0 12px;">or</span>
+                    <div class="flow-step"
+                        style="min-width:200px; background:#fee2e2; border-color:#dc2626; color:#7f1d1d;">Error → show
+                        error message</div>
+                </div>
+            </div>
+
+            <pre><code><span class="keyword">async function</span> <span class="fn">handleSubmit</span>(e) {
+  e.<span class="fn">preventDefault</span>()   <span class="comment">// stop page from reloading</span>
+  <span class="fn">setLoading</span>(true)
+  <span class="fn">setError</span>(<span class="string">''</span>)
+  <span class="keyword">try</span> {
+    <span class="keyword">await</span> <span class="fn">login</span>(form.email, form.password)
+    <span class="fn">navigate</span>(<span class="string">'/dashboard'</span>)   <span class="comment">// redirect on success</span>
+  } <span class="keyword">catch</span> (err) {
+    <span class="fn">setError</span>(err?.message || <span class="string">'Invalid email or password.'</span>)
+  } <span class="keyword">finally</span> {
+    <span class="fn">setLoading</span>(false)   <span class="comment">// always stop spinner</span>
+  }
+}</code></pre>
+        </div>
+        <hr />
+
+        <!-- SECTION 9 -->
+        <div class="section" id="s9">
+            <div class="section-number">9</div>
+            <h2 class="section-title">The Register page</h2>
+            <p class="section-subtitle">src/pages/RegisterPage.jsx</p>
+
+            <p>Registration has extra client-side validation before even calling Appwrite:</p>
+            <ul style="padding-left:20px; color:#4b5563; margin-bottom:14px;">
+                <li style="margin-bottom:6px;">Passwords must match</li>
+                <li style="margin-bottom:6px;">Password must be at least 8 characters (Appwrite's minimum)</li>
+            </ul>
+
+            <pre><code><span class="keyword">async function</span> <span class="fn">handleSubmit</span>(e) {
+  e.<span class="fn">preventDefault</span>()
+
+  <span class="comment">// Client-side checks before hitting the API</span>
+  <span class="keyword">if</span> (form.password !== form.confirm) {
+    <span class="fn">setError</span>(<span class="string">'Passwords do not match.'</span>)
+    <span class="keyword">return</span>
+  }
+  <span class="keyword">if</span> (form.password.length &lt; 8) {
+    <span class="fn">setError</span>(<span class="string">'Password must be at least 8 characters.'</span>)
+    <span class="keyword">return</span>
+  }
+
+  <span class="comment">// Call register → it creates account AND logs in automatically</span>
+  <span class="keyword">await</span> <span class="fn">register</span>(form.name, form.email, form.password)
+  <span class="fn">navigate</span>(<span class="string">'/dashboard'</span>)
+}</code></pre>
+
+            <div class="callout tip">
+                <div class="callout-icon">✅</div>
+                <div class="callout-body">
+                    <strong>Client-side vs server-side validation</strong>
+                    Client-side validation (in the browser) gives instant feedback. Server-side validation (Appwrite) is
+                    the real security check. Always do both — never rely on client-side alone.
+                </div>
+            </div>
+        </div>
+        <hr />
+
+        <!-- SECTION 10 -->
+        <div class="section" id="s10">
+            <div class="section-number">10</div>
+            <h2 class="section-title">The Dashboard page</h2>
+            <p class="section-subtitle">src/pages/DashboardPage.jsx — only visible when logged in</p>
+
+            <p>The dashboard reads the <code>user</code> object from AuthContext and displays the account details. The
+                user object from Appwrite looks like this:</p>
+
+            <pre><code>{
+  <span class="string">"$id"</span>: <span class="string">"abc123xyz"</span>,          <span class="comment">// unique user ID</span>
+  <span class="string">"name"</span>: <span class="string">"Wasim Khan"</span>,
+  <span class="string">"email"</span>: <span class="string">"wk@gmail.com"</span>,
+  <span class="string">"emailVerification"</span>: false,
+  <span class="string">"$createdAt"</span>: <span class="string">"2025-05-23T10:00:00.000Z"</span>
+}</code></pre>
+
+            <p>The avatar shows the user's initials, generated like this:</p>
+            <pre><code><span class="keyword">const</span> initials = user?.name
+  .<span class="fn">split</span>(<span class="string">' '</span>)          <span class="comment">// ["Wasim", "Khan"]</span>
+  .<span class="fn">map</span>((n) => n[0])   <span class="comment">// ["W", "K"]</span>
+  .<span class="fn">slice</span>(0, 2)        <span class="comment">// max 2 letters</span>
+  .<span class="fn">join</span>(<span class="string">''</span>)           <span class="comment">// "WK"</span>
+  .<span class="fn">toUpperCase</span>()      <span class="comment">// "WK"</span></code></pre>
+        </div>
+        <hr />
+
+        <!-- SECTION 11 -->
+        <div class="section" id="s11">
+            <div class="section-number">11</div>
+            <h2 class="section-title">Reusable components</h2>
+            <p class="section-subtitle">src/components/ — building blocks used across pages</p>
+
+            <h3>AuthLayout.jsx</h3>
+            <p>Every auth page (login, register, forgot password) uses this wrapper. It provides the dark card, the
+                logo, the title, and the animated background blobs. Instead of repeating that HTML on every page, we
+                write it once here.</p>
+
+            <h3>InputField.jsx</h3>
+            <p>A standard <code>&lt;input&gt;</code> with a label, wrapped in a styled container. For password fields it
+                adds a show/hide toggle button. The <code>useState</code> inside tracks whether the password is visible.
+            </p>
+
+            <pre><code><span class="comment">// showPassword state lives inside InputField</span>
+<span class="keyword">const</span> [showPassword, setShowPassword] = <span class="fn">useState</span>(false)
+<span class="keyword">const</span> inputType = isPassword ? (showPassword ? <span class="string">'text'</span> : <span class="string">'password'</span>) : type</code></pre>
+
+            <h3>Button.jsx</h3>
+            <p>A styled button that accepts a <code>loading</code> prop. When loading is true, it shows a CSS spinner
+                instead of the label text and disables the button to prevent double-clicks.</p>
+
+            <div class="callout note">
+                <div class="callout-icon">♻️</div>
+                <div class="callout-body">
+                    <strong>Why reusable components?</strong>
+                    If you need to change the button style, you change it in one place (Button.jsx) and every page
+                    updates automatically. This is the core idea of component-based development.
+                </div>
+            </div>
+        </div>
+        <hr />
+
+        <!-- SECTION 12 -->
+        <div class="section" id="s12">
+            <div class="section-number">12</div>
+            <h2 class="section-title">Styling system (CSS)</h2>
+            <p class="section-subtitle">src/index.css — how the dark theme is built</p>
+
+            <p>All styles live in one file using <strong>CSS custom properties</strong> (variables). This makes it easy
+                to change the whole color scheme in one place.</p>
+
+            <pre><code><span class="comment">/* Define colors once at the top */</span>
+:root {
+  --color-primary: #8b5cf6;      <span class="comment">/* purple */</span>
+  --color-bg: #0f0f13;           <span class="comment">/* near-black background */</span>
+  --color-surface: #18181f;      <span class="comment">/* card background */</span>
+  --color-text: #f1f0f5;         <span class="comment">/* white text */</span>
+  --color-error: #f87171;        <span class="comment">/* red for errors */</span>
+}
+
+<span class="comment">/* Use them anywhere */</span>
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--color-text);
+}</code></pre>
+
+            <h3>The animated blobs</h3>
+            <p>The glowing circles in the background are just <code>&lt;div&gt;</code> elements with
+                <code>border-radius: 50%</code>, a blurred gradient, and a CSS <code>@keyframes</code> animation that
+                moves them up and down.
+            </p>
+
+            <pre><code>@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-30px); }  <span class="comment">/* moves up 30px */</span>
+}
+
+.blob-1 {
+  animation: float 8s ease-in-out infinite;  <span class="comment">/* loops forever */</span>
+}</code></pre>
+        </div>
+        <hr />
+
+        <!-- SECTION 13 -->
+        <div class="section" id="s13">
+            <div class="section-number">13</div>
+            <h2 class="section-title">Environment variables</h2>
+            <p class="section-subtitle">.env — keeping secrets out of your code</p>
+
+            <p>Never hardcode API keys or project IDs directly in your source code. If you push to GitHub, anyone can
+                see them. Instead, store them in a <code>.env</code> file which is listed in <code>.gitignore</code>.
+            </p>
+
+            <pre><code><span class="comment"># .env file</span>
+VITE_APPWRITE_ENDPOINT=https://fra.cloud.appwrite.io/v1
+VITE_APPWRITE_PROJECT_ID=6a11b0b0002086e35dbd</code></pre>
+
+            <table>
+                <tr>
+                    <th>Rule</th>
+                    <th>Why</th>
+                </tr>
+                <tr>
+                    <td>Must start with <code>VITE_</code></td>
+                    <td>Vite only exposes variables with this prefix to the browser</td>
+                </tr>
+                <tr>
+                    <td>Never commit <code>.env</code> to Git</td>
+                    <td>Keeps your credentials private</td>
+                </tr>
+                <tr>
+                    <td>Restart dev server after changes</td>
+                    <td>Vite reads .env at startup, not live</td>
+                </tr>
+                <tr>
+                    <td>Share <code>.env.example</code> instead</td>
+                    <td>Shows teammates what variables are needed without real values</td>
+                </tr>
+            </table>
+
+            <div class="callout warn">
+                <div class="callout-icon">⚠️</div>
+                <div class="callout-body">
+                    <strong>Important:</strong> Even with <code>VITE_</code> prefix, these values ARE visible in the
+                    browser's built JavaScript bundle. Never put secret server keys here — only public-facing
+                    identifiers like Project ID are safe.
+                </div>
+            </div>
+        </div>
+        <hr />
+
+        <!-- SECTION 14 -->
+        <div class="section" id="s14">
+            <div class="section-number">14</div>
+            <h2 class="section-title">How data flows end-to-end</h2>
+            <p class="section-subtitle">The complete picture of a registration flow</p>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num"></div>
+                    <div class="step-body">
+                        <strong>User fills the register form and clicks "Create account"</strong>
+                        React's <code>onChange</code> handler updates the <code>form</code> state on every keystroke.
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num"></div>
+                    <div class="step-body">
+                        <strong>handleSubmit() runs</strong>
+                        Client-side validation checks passwords match and are long enough.
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num"></div>
+                    <div class="step-body">
+                        <strong>register() from AuthContext is called</strong>
+                        This calls <code>account.create()</code> on the Appwrite SDK.
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num"></div>
+                    <div class="step-body">
+                        <strong>Appwrite SDK sends an HTTP POST to Appwrite Cloud</strong>
+                        The request includes name, email, password, and your Project ID header.
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num"></div>
+                    <div class="step-body">
+                        <strong>Appwrite creates the user in its database and responds with success</strong>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num"></div>
+                    <div class="step-body">
+                        <strong>register() then calls login() automatically</strong>
+                        This creates a session cookie in the browser.
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num"></div>
+                    <div class="step-body">
+                        <strong>setUser(u) updates the global AuthContext state</strong>
+                        Every component that reads <code>user</code> re-renders.
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num"></div>
+                    <div class="step-body">
+                        <strong>navigate('/dashboard') redirects the user</strong>
+                        ProtectedRoute sees <code>user</code> is not null, so it allows access.
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr />
+
+        <!-- SECTION 15 -->
+        <div class="section" id="s15">
+            <div class="section-number">15</div>
+            <h2 class="section-title">Common errors and fixes</h2>
+            <p class="section-subtitle">Errors you'll likely encounter and what they mean</p>
+
+            <table>
+                <tr>
+                    <th>Error message</th>
+                    <th>Cause</th>
+                    <th>Fix</th>
+                </tr>
+                <tr>
+                    <td>"Access to this resource is blocked"</td>
+                    <td>localhost not added as a Web platform in Appwrite</td>
+                    <td>Appwrite Console → Settings → Platforms → Add Web → hostname: localhost</td>
+                </tr>
+                <tr>
+                    <td>"Project with the requested ID could not be found"</td>
+                    <td>Wrong Project ID in .env</td>
+                    <td>Copy exact Project ID from Appwrite Settings and paste into .env, then restart dev server</td>
+                </tr>
+                <tr>
+                    <td>"Invalid credentials"</td>
+                    <td>Wrong email or password on login</td>
+                    <td>Check credentials. Use "Forgot password" to reset.</td>
+                </tr>
+                <tr>
+                    <td>"A user with the same email already exists"</td>
+                    <td>Trying to register with an email already in use</td>
+                    <td>Use a different email or go to login page</td>
+                </tr>
+                <tr>
+                    <td>Page shows blank / white screen</td>
+                    <td>JavaScript error crashing the app</td>
+                    <td>Open browser DevTools (F12) → Console tab to see the error</td>
+                </tr>
+                <tr>
+                    <td>Changes to .env not taking effect</td>
+                    <td>Vite reads .env at startup only</td>
+                    <td>Stop the dev server (Ctrl+C) and run npm run dev again</td>
+                </tr>
+            </table>
+        </div>
+        <hr />
+
+        <!-- SECTION 16 -->
+        <div class="section" id="s16">
+            <div class="section-number">16</div>
+            <h2 class="section-title">What to build next</h2>
+            <p class="section-subtitle">Ideas to extend this project as you learn more</p>
+
+            <table>
+                <tr>
+                    <th>Feature</th>
+                    <th>What to learn</th>
+                    <th>Difficulty</th>
+                </tr>
+                <tr>
+                    <td>Update profile name/email</td>
+                    <td>account.updateName(), account.updateEmail()</td>
+                    <td>⭐ Easy</td>
+                </tr>
+                <tr>
+                    <td>Email verification</td>
+                    <td>account.createVerification()</td>
+                    <td>⭐ Easy</td>
+                </tr>
+                <tr>
+                    <td>Google / GitHub OAuth login</td>
+                    <td>account.createOAuth2Session()</td>
+                    <td>⭐⭐ Medium</td>
+                </tr>
+                <tr>
+                    <td>Store user profile data</td>
+                    <td>Appwrite Databases</td>
+                    <td>⭐⭐ Medium</td>
+                </tr>
+                <tr>
+                    <td>Upload a profile picture</td>
+                    <td>Appwrite Storage</td>
+                    <td>⭐⭐ Medium</td>
+                </tr>
+                <tr>
+                    <td>Delete account</td>
+                    <td>account.delete()</td>
+                    <td>⭐ Easy</td>
+                </tr>
+                <tr>
+                    <td>Dark/light mode toggle</td>
+                    <td>CSS variables + localStorage</td>
+                    <td>⭐ Easy</td>
+                </tr>
+                <tr>
+                    <td>Deploy to the web</td>
+                    <td>Appwrite Sites or Vercel/Netlify</td>
+                    <td>⭐⭐ Medium</td>
+                </tr>
+            </table>
+
+            <div class="callout tip">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-body">
+                    <strong>Recommended learning path</strong>
+                    1. Make sure this app works fully → 2. Add email verification → 3. Add Google OAuth → 4. Add a
+                    database to store extra user data → 5. Deploy it live.
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <p>React + Appwrite Authentication Guide &nbsp;·&nbsp; Built with Kiro &nbsp;·&nbsp; 2025</p>
+            <p style="margin-top:6px;">To save as PDF: Press <strong>Ctrl+P</strong> → Change destination to
+                <strong>"Save as PDF"</strong> → Save</p>
+        </div>
+
+    </div><!-- end .page -->
+</body>
+
+</html>
